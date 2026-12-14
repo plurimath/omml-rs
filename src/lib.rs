@@ -3,6 +3,11 @@ use lutaml_rs::{contracts, xml as xml_rt};
 
 pub mod bindings;
 pub mod document;
+#[cfg(feature = "python")]
+pub mod python;
+#[cfg(feature = "ruby")]
+pub mod ruby;
+pub(crate) mod transport;
 
 // Generated sources are kept byte-exact with their generators; rustfmt skips them.
 #[rustfmt::skip]
