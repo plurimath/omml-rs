@@ -13,6 +13,21 @@ crate-type = ["rlib", "cdylib"]
 [features]
 default = []
 model-serde = []
+# Magnus bindings for the MRI extension tier: `Omml::Native` carries the
+# transport queries and the parse-and-serialize round trip.
+ruby = ["dep:magnus"]
+# PyO3 bindings for the CPython extension (omml-python's native crate).
+python = ["dep:pyo3"]
+python-extension = ["python", "pyo3/extension-module"]
+
+[dependencies.magnus]
+version = "0.9"
+optional = true
+
+[dependencies.pyo3]
+version = "0.29"
+optional = true
+features = ["macros"]
 
 # The replay compares each parsed model with the testsuite's Ruby model wire
 # through the models' serde JSON.
