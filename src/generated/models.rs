@@ -240,6 +240,16 @@ thread_local! { static PROVENANCE_WIRE: std::cell::Cell<bool> = const { std::cel
 pub struct ProvenanceWire(bool);
 impl ProvenanceWire { pub fn enter() -> Self { Self(PROVENANCE_WIRE.with(|c| c.replace(true))) } }
 impl std::ops::Drop for ProvenanceWire { fn drop(&mut self) { PROVENANCE_WIRE.with(|c| c.set(self.0)); } }
+/// Set when a model was read from an explicit empty object, so writing it again keeps `{}`.
+/// Like the applied-default list, it is serialized only while a `ProvenanceWire` is alive.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct EmptyMark(bool);
+impl EmptyMark {
+ pub fn is_set(&self) -> bool { self.0 }
+ fn hidden(&self) -> bool { !self.0 || !PROVENANCE_WIRE.with(|c| c.get()) }
+}
+impl Serialize for EmptyMark { fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { self.0.serialize(s) } }
+impl<'de> Deserialize<'de> for EmptyMark { fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> { Ok(Self(bool::deserialize(d)?)) } }
 #[allow(non_camel_case_types, non_snake_case)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "model-serde", derive(Serialize, Deserialize))]
@@ -249,10 +259,13 @@ pub struct Omml_Models_CTAcc {
 pub acc_pr: Presence<Vec<Box<Omml_Models_CTAccPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTAcc { fn default()->Self { Self {
 acc_pr: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTAcc {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -285,10 +298,13 @@ pub struct Omml_Models_CTAccPr {
 pub chr: Presence<Vec<Box<Omml_Models_CTChar>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTAccPr { fn default()->Self { Self {
 chr: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTAccPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -366,6 +382,8 @@ pub wrap_tight: Presence<Vec<Box<Omml_Models_CTWrapTight>>>,
 pub wrap_through: Presence<Vec<Box<Omml_Models_CTWrapThrough>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "wrap_top_and_bottom", default, skip_serializing_if = "Presence::is_absent"))]
 pub wrap_top_and_bottom: Presence<Vec<Box<Omml_Models_CTWrapTopBottom>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTAnchor { fn default()->Self { Self {
 simple_position: Presence::Absent,
@@ -392,6 +410,7 @@ wrap_square: Presence::Absent,
 wrap_tight: Presence::Absent,
 wrap_through: Presence::Absent,
 wrap_top_and_bottom: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTAnchor {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -489,11 +508,14 @@ pub uri: Presence<String>,
 pub name: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTAttr { fn default()->Self { Self {
 uri: Presence::Absent,
 name: Presence::Absent,
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTAttr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -512,10 +534,13 @@ pub struct Omml_Models_CTBar {
 pub bar_pr: Presence<Vec<Box<Omml_Models_CTBarPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBar { fn default()->Self { Self {
 bar_pr: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBar {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -548,10 +573,13 @@ pub struct Omml_Models_CTBarPr {
 pub pos: Presence<Vec<Box<Omml_Models_CTTopBot>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBarPr { fn default()->Self { Self {
 pos: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBarPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -608,6 +636,8 @@ pub col_first: Presence<ExactInteger>,
 pub col_last: Presence<ExactInteger>,
 #[cfg_attr(feature = "model-serde", serde(rename = "name", default, skip_serializing_if = "Presence::is_absent"))]
 pub name: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBookmark { fn default()->Self { Self {
 id: Presence::Absent,
@@ -615,6 +645,7 @@ displaced_by_custom_xml: Presence::Absent,
 col_first: Presence::Absent,
 col_last: Presence::Absent,
 name: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBookmark {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1365,6 +1396,8 @@ pub space: Presence<crate::bindings::integer::unsigned_long::UnsignedLong>,
 pub shadow: Presence<Omml_Models_CTBorder_shadow_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "frame", default, skip_serializing_if = "Presence::is_absent"))]
 pub frame: Presence<Omml_Models_CTBorder_frame_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBorder { fn default()->Self { Self {
 val: Presence::Absent,
@@ -1376,6 +1409,7 @@ sz: Presence::Absent,
 space: Presence::Absent,
 shadow: Presence::Absent,
 frame: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBorder {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1396,11 +1430,14 @@ pub border_box_pr: Presence<Vec<Box<Omml_Models_CTBorderBoxPr>>>,
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBorderBox { fn default()->Self { Self {
 border_box_pr: Presence::Absent,
 e: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBorderBox {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1452,6 +1489,8 @@ pub strike_bltr: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 pub strike_tlbr: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBorderBoxPr { fn default()->Self { Self {
 hide_top: Presence::Absent,
@@ -1463,6 +1502,7 @@ strike_v: Presence::Absent,
 strike_bltr: Presence::Absent,
 strike_tlbr: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBorderBoxPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1538,10 +1578,13 @@ pub struct Omml_Models_CTBox {
 pub box_pr: Presence<Vec<Box<Omml_Models_CTBoxPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBox { fn default()->Self { Self {
 box_pr: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBox {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1582,6 +1625,8 @@ pub brk: Presence<Vec<Box<Omml_Models_CTManualBreak>>>,
 pub aln: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBoxPr { fn default()->Self { Self {
 op_emu: Presence::Absent,
@@ -1590,6 +1635,7 @@ diff: Presence::Absent,
 brk: Presence::Absent,
 aln: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBoxPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1690,10 +1736,13 @@ pub struct Omml_Models_CTBr {
 pub type_: Presence<Omml_Models_CTBr_type__Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "clear", default, skip_serializing_if = "Presence::is_absent"))]
 pub clear: Presence<Omml_Models_CTBr_clear_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBr { fn default()->Self { Self {
 type_: Presence::Absent,
 clear: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1730,9 +1779,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTBreakBin {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTBreakBin_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBreakBin { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBreakBin {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1769,9 +1821,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTBreakBinSub {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTBreakBinSub_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTBreakBinSub { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTBreakBinSub {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1829,9 +1884,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTCalendarType {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTCalendarType_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTCalendarType { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTCalendarType {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1848,9 +1906,12 @@ Ok(()) }
 pub struct Omml_Models_CTChar {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTChar { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTChar {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1949,12 +2010,15 @@ pub theme_color: Presence<Omml_Models_CTColor_theme_color_Enum>,
 pub theme_tint: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "theme_shade", default, skip_serializing_if = "Presence::is_absent"))]
 pub theme_shade: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTColor { fn default()->Self { Self {
 val: Presence::Absent,
 theme_color: Presence::Absent,
 theme_tint: Presence::Absent,
 theme_shade: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTColor {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -1975,11 +2039,14 @@ pub name: Presence<String>,
 pub shapeid: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "id", default, skip_serializing_if = "Presence::is_absent"))]
 pub id: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTControl { fn default()->Self { Self {
 name: Presence::Absent,
 shapeid: Presence::Absent,
 id: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTControl {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2000,11 +2067,14 @@ pub ins: Presence<Box<Omml_Models_CTRPrChange>>,
 pub del: Presence<Box<Omml_Models_CTRPrChange>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "r_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub r_pr: Presence<Vec<Box<Omml_Models_CTRPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTCtrlPr { fn default()->Self { Self {
 ins: Presence::Absent,
 del: Presence::Absent,
 r_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTCtrlPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2042,10 +2112,13 @@ pub struct Omml_Models_CTCustomXmlPr {
 pub placeholder: Presence<Vec<Box<Omml_Models_CTString>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "attr", default, skip_serializing_if = "Presence::is_absent"))]
 pub attr: Presence<Vec<Box<Omml_Models_CTAttr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTCustomXmlPr { fn default()->Self { Self {
 placeholder: Presence::Absent,
 attr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTCustomXmlPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2144,6 +2217,8 @@ pub custom_xml_move_to_range_end: Presence<Box<Omml_Models_CTMarkup>>,
 pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTCustomXmlRun { fn default()->Self { Self {
 custom_xml_pr: Presence::Absent,
@@ -2181,6 +2256,7 @@ custom_xml_move_to_range_start: Presence::Absent,
 custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTCustomXmlRun {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2373,10 +2449,13 @@ pub struct Omml_Models_CTD {
 pub d_pr: Presence<Vec<Box<Omml_Models_CTDPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Vec<Box<Omml_Models_CTOMathArg>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTD { fn default()->Self { Self {
 d_pr: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTD {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2422,6 +2501,8 @@ pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
 pub word_r_pr: Presence<Vec<Box<Omml_Models_CTRPr>>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTDPr { fn default()->Self { Self {
 beg_chr: Presence::Absent,
@@ -2432,6 +2513,7 @@ shp: Presence::Absent,
 ctrl_pr: Presence::Absent,
 word_r_pr: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTDPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2507,11 +2589,14 @@ pub prefix_mappings: Presence<String>,
 pub xpath: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "store_item_id", default, skip_serializing_if = "Presence::is_absent"))]
 pub store_item_id: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTDataBinding { fn default()->Self { Self {
 prefix_mappings: Presence::Absent,
 xpath: Presence::Absent,
 store_item_id: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTDataBinding {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2528,9 +2613,12 @@ Ok(()) }
 pub struct Omml_Models_CTDecimalNumber {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<ExactInteger>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTDecimalNumber { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTDecimalNumber {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2549,10 +2637,13 @@ pub struct Omml_Models_CTDrawing {
 pub anchor: Presence<Vec<Box<Omml_Models_CTAnchor>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "inline", default, skip_serializing_if = "Presence::is_absent"))]
 pub inline: Presence<Vec<Box<Omml_Models_CTInline>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTDrawing { fn default()->Self { Self {
 anchor: Presence::Absent,
 inline: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTDrawing {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2704,6 +2795,8 @@ pub combine_brackets: Presence<Omml_Models_CTEastAsianLayout_combine_brackets_En
 pub vert: Presence<Omml_Models_CTEastAsianLayout_vert_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "vert_compress", default, skip_serializing_if = "Presence::is_absent"))]
 pub vert_compress: Presence<Omml_Models_CTEastAsianLayout_vert_compress_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTEastAsianLayout { fn default()->Self { Self {
 id: Presence::Absent,
@@ -2711,6 +2804,7 @@ combine: Presence::Absent,
 combine_brackets: Presence::Absent,
 vert: Presence::Absent,
 vert_compress: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTEastAsianLayout {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2733,12 +2827,15 @@ pub t: Presence<crate::bindings::coordinate::st_coordinate::STCoordinate>,
 pub r: Presence<crate::bindings::coordinate::st_coordinate::STCoordinate>,
 #[cfg_attr(feature = "model-serde", serde(rename = "b", default, skip_serializing_if = "Presence::is_absent"))]
 pub b: Presence<crate::bindings::coordinate::st_coordinate::STCoordinate>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTEffectExtent { fn default()->Self { Self {
 l: Presence::Absent,
 t: Presence::Absent,
 r: Presence::Absent,
 b: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTEffectExtent {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2781,9 +2878,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTEm {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTEm_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTEm { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTEm {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2798,8 +2898,11 @@ Ok(()) }
 #[cfg_attr(feature = "model-serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "model-serde", serde(deny_unknown_fields))]
 pub struct Omml_Models_CTEmpty {
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTEmpty { fn default()->Self { Self {
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTEmpty {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2818,10 +2921,13 @@ pub struct Omml_Models_CTEqArr {
 pub eq_arr_pr: Presence<Vec<Box<Omml_Models_CTEqArrPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Vec<Box<Omml_Models_CTOMathArg>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTEqArr { fn default()->Self { Self {
 eq_arr_pr: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTEqArr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2863,6 +2969,8 @@ pub r_sp_rule: Presence<Vec<Box<Omml_Models_CTSpacingRule>>>,
 pub r_sp: Presence<Vec<Box<Omml_Models_CTUnSignedInteger>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTEqArrPr { fn default()->Self { Self {
 base_jc: Presence::Absent,
@@ -2871,6 +2979,7 @@ obj_dist: Presence::Absent,
 r_sp_rule: Presence::Absent,
 r_sp: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTEqArrPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2930,11 +3039,14 @@ pub f_pr: Presence<Vec<Box<Omml_Models_CTFPr>>>,
 pub num: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "den", default, skip_serializing_if = "Presence::is_absent"))]
 pub den: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTF { fn default()->Self { Self {
 f_pr: Presence::Absent,
 num: Presence::Absent,
 den: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTF {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -2976,12 +3088,15 @@ pub size_auto: Presence<Box<Omml_Models_CTOnOff>>,
 pub default_: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "checked", default, skip_serializing_if = "Presence::is_absent"))]
 pub checked: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFCheckBox { fn default()->Self { Self {
 size: Presence::Absent,
 size_auto: Presence::Absent,
 default_: Presence::Absent,
 checked: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFCheckBox {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3028,11 +3143,14 @@ pub result: Presence<Vec<Box<Omml_Models_CTDecimalNumber>>>,
 pub default_: Presence<Vec<Box<Omml_Models_CTDecimalNumber>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "list_entry", default, skip_serializing_if = "Presence::is_absent"))]
 pub list_entry: Presence<Vec<Box<Omml_Models_CTString>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFDDList { fn default()->Self { Self {
 result: Presence::Absent,
 default_: Presence::Absent,
 list_entry: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFDDList {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3087,6 +3205,8 @@ pub check_box: Presence<Box<Omml_Models_CTFFCheckBox>>,
 pub dd_list: Presence<Box<Omml_Models_CTFFDDList>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "text_input", default, skip_serializing_if = "Presence::is_absent"))]
 pub text_input: Presence<Box<Omml_Models_CTFFTextInput>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFData { fn default()->Self { Self {
 name: Presence::Absent,
@@ -3099,6 +3219,7 @@ status_text: Presence::Absent,
 check_box: Presence::Absent,
 dd_list: Presence::Absent,
 text_input: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFData {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3188,10 +3309,13 @@ pub struct Omml_Models_CTFFHelpText {
 pub type_: Presence<Omml_Models_CTFFHelpText_type__Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFHelpText { fn default()->Self { Self {
 type_: Presence::Absent,
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFHelpText {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3208,9 +3332,12 @@ Ok(()) }
 pub struct Omml_Models_CTFFName {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFName { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFName {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3246,10 +3373,13 @@ pub struct Omml_Models_CTFFStatusText {
 pub type_: Presence<Omml_Models_CTFFStatusText_type__Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFStatusText { fn default()->Self { Self {
 type_: Presence::Absent,
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFStatusText {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3272,12 +3402,15 @@ pub default_: Presence<Vec<Box<Omml_Models_CTString>>>,
 pub max_length: Presence<Vec<Box<Omml_Models_CTDecimalNumber>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "format", default, skip_serializing_if = "Presence::is_absent"))]
 pub format: Presence<Vec<Box<Omml_Models_CTString>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFTextInput { fn default()->Self { Self {
 type_: Presence::Absent,
 default_: Presence::Absent,
 max_length: Presence::Absent,
 format: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFTextInput {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3350,9 +3483,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTFFTextType {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTFFTextType_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFFTextType { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFFTextType {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3371,10 +3507,13 @@ pub struct Omml_Models_CTFPr {
 pub type_: Presence<Vec<Box<Omml_Models_CTFType>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFPr { fn default()->Self { Self {
 type_: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3429,9 +3568,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTFType {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTFType_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFType { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFType {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3450,10 +3592,13 @@ pub struct Omml_Models_CTFitText {
 pub val: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 #[cfg_attr(feature = "model-serde", serde(rename = "id", default, skip_serializing_if = "Presence::is_absent"))]
 pub id: Presence<ExactInteger>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFitText { fn default()->Self { Self {
 val: Presence::Absent,
 id: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFitText {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3558,6 +3703,8 @@ pub fld_char_type: Presence<Omml_Models_CTFldChar_fld_char_type_Enum>,
 pub fld_lock: Presence<Omml_Models_CTFldChar_fld_lock_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dirty", default, skip_serializing_if = "Presence::is_absent"))]
 pub dirty: Presence<Omml_Models_CTFldChar_dirty_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFldChar { fn default()->Self { Self {
 fld_data: Presence::Absent,
@@ -3566,6 +3713,7 @@ numbering_change: Presence::Absent,
 fld_char_type: Presence::Absent,
 fld_lock: Presence::Absent,
 dirty: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFldChar {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3777,6 +3925,8 @@ pub h_ansi_theme: Presence<Omml_Models_CTFonts_h_ansi_theme_Enum>,
 pub east_asia_theme: Presence<Omml_Models_CTFonts_east_asia_theme_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "cstheme", default, skip_serializing_if = "Presence::is_absent"))]
 pub cstheme: Presence<Omml_Models_CTFonts_cstheme_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFonts { fn default()->Self { Self {
 hint: Presence::Absent,
@@ -3788,6 +3938,7 @@ ascii_theme: Presence::Absent,
 h_ansi_theme: Presence::Absent,
 east_asia_theme: Presence::Absent,
 cstheme: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFonts {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3835,10 +3986,13 @@ pub struct Omml_Models_CTFtnEdnRef {
 pub custom_mark_follows: Presence<Omml_Models_CTFtnEdnRef_custom_mark_follows_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "id", default, skip_serializing_if = "Presence::is_absent"))]
 pub id: Presence<ExactInteger>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFtnEdnRef { fn default()->Self { Self {
 custom_mark_follows: Presence::Absent,
 id: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFtnEdnRef {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3861,12 +4015,15 @@ pub f_name: Presence<Box<Omml_Models_CTOMathArg>>,
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFunc { fn default()->Self { Self {
 func_pr: Presence::Absent,
 f_name: Presence::Absent,
 e: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFunc {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3908,9 +4065,12 @@ Ok(()) }
 pub struct Omml_Models_CTFuncPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTFuncPr { fn default()->Self { Self {
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTFuncPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3936,9 +4096,12 @@ Ok(()) }
 pub struct Omml_Models_CTGraphicalObject {
 #[cfg_attr(feature = "model-serde", serde(rename = "graphic_data", default, skip_serializing_if = "Presence::is_absent"))]
 pub graphic_data: Presence<Box<Omml_Models_CTGraphicalObjectData>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTGraphicalObject { fn default()->Self { Self {
 graphic_data: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTGraphicalObject {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3963,9 +4126,12 @@ Ok(()) }
 pub struct Omml_Models_CTGraphicalObjectData {
 #[cfg_attr(feature = "model-serde", serde(rename = "uri", default, skip_serializing_if = "Presence::is_absent"))]
 pub uri: Presence<crate::bindings::token::Token>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTGraphicalObjectData { fn default()->Self { Self {
 uri: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTGraphicalObjectData {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -3994,6 +4160,8 @@ pub no_change_aspect: Presence<bool>,
 pub no_move: Presence<bool>,
 #[cfg_attr(feature = "model-serde", serde(rename = "no_resize", default, skip_serializing_if = "Presence::is_absent"))]
 pub no_resize: Presence<bool>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTGraphicalObjectFrameLocking { fn default()->Self { Self {
 ext_lst: Presence::Absent,
@@ -4003,6 +4171,7 @@ no_select: Presence::Absent,
 no_change_aspect: Presence::Absent,
 no_move: Presence::Absent,
 no_resize: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTGraphicalObjectFrameLocking {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4030,10 +4199,13 @@ pub struct Omml_Models_CTGroupChr {
 pub group_chr_pr: Presence<Vec<Box<Omml_Models_CTGroupChrPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTGroupChr { fn default()->Self { Self {
 group_chr_pr: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTGroupChr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4070,12 +4242,15 @@ pub pos: Presence<Vec<Box<Omml_Models_CTTopBot>>>,
 pub vert_jc: Presence<Vec<Box<Omml_Models_CTTopBot>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTGroupChrPr { fn default()->Self { Self {
 chr: Presence::Absent,
 pos: Presence::Absent,
 vert_jc: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTGroupChrPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4181,9 +4356,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTHighlight {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTHighlight_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTHighlight { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTHighlight {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4200,9 +4378,12 @@ Ok(()) }
 pub struct Omml_Models_CTHpsMeasure {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<crate::bindings::integer::unsigned_long::UnsignedLong>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTHpsMeasure { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTHpsMeasure {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4322,6 +4503,8 @@ pub custom_xml_move_to_range_end: Presence<Box<Omml_Models_CTMarkup>>,
 pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTHyperlink { fn default()->Self { Self {
 tgt_frame: Presence::Absent,
@@ -4362,6 +4545,7 @@ custom_xml_move_to_range_start: Presence::Absent,
 custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTHyperlink {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4562,6 +4746,8 @@ pub dist_b: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 pub dist_l: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dist_r", default, skip_serializing_if = "Presence::is_absent"))]
 pub dist_r: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTInline { fn default()->Self { Self {
 extent: Presence::Absent,
@@ -4573,6 +4759,7 @@ dist_t: Presence::Absent,
 dist_b: Presence::Absent,
 dist_l: Presence::Absent,
 dist_r: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTInline {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4621,9 +4808,12 @@ Ok(()) }
 pub struct Omml_Models_CTInteger255 {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<crate::bindings::integer::st_integer255::STInteger255>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTInteger255 { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTInteger255 {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4640,9 +4830,12 @@ Ok(()) }
 pub struct Omml_Models_CTInteger2 {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<crate::bindings::integer::st_integer2::STInteger2>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTInteger2 { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTInteger2 {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4659,9 +4852,12 @@ Ok(()) }
 pub struct Omml_Models_CTLang {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLang { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLang {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4682,11 +4878,14 @@ pub val: Presence<String>,
 pub east_asia: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "bidi", default, skip_serializing_if = "Presence::is_absent"))]
 pub bidi: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLanguage { fn default()->Self { Self {
 val: Presence::Absent,
 east_asia: Presence::Absent,
 bidi: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLanguage {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4720,9 +4919,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTLimLoc {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTLimLoc_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLimLoc { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLimLoc {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4745,12 +4947,15 @@ pub e: Presence<Box<Omml_Models_CTOMathArg>>,
 pub lim: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLimLow { fn default()->Self { Self {
 lim_low_pr: Presence::Absent,
 e: Presence::Absent,
 lim: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLimLow {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4792,9 +4997,12 @@ Ok(()) }
 pub struct Omml_Models_CTLimLowPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLimLowPr { fn default()->Self { Self {
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLimLowPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4824,11 +5032,14 @@ pub lim_upp_pr: Presence<Vec<Box<Omml_Models_CTLimUppPr>>>,
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "lim", default, skip_serializing_if = "Presence::is_absent"))]
 pub lim: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLimUpp { fn default()->Self { Self {
 lim_upp_pr: Presence::Absent,
 e: Presence::Absent,
 lim: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLimUpp {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4864,9 +5075,12 @@ Ok(()) }
 pub struct Omml_Models_CTLimUppPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLimUppPr { fn default()->Self { Self {
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLimUppPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4915,9 +5129,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTLock {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTLock_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTLock { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTLock {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4936,10 +5153,13 @@ pub struct Omml_Models_CTM {
 pub m_pr: Presence<Vec<Box<Omml_Models_CTMPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "mr", default, skip_serializing_if = "Presence::is_absent"))]
 pub mr: Presence<Vec<Box<Omml_Models_CTMR>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTM { fn default()->Self { Self {
 m_pr: Presence::Absent,
 mr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTM {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -4971,9 +5191,12 @@ Ok(()) }
 pub struct Omml_Models_CTMC {
 #[cfg_attr(feature = "model-serde", serde(rename = "mc_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub mc_pr: Presence<Vec<Box<Omml_Models_CTMCPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMC { fn default()->Self { Self {
 mc_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMC {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5001,10 +5224,13 @@ pub struct Omml_Models_CTMCPr {
 pub count: Presence<Vec<Box<Omml_Models_CTInteger255>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "mc_jc", default, skip_serializing_if = "Presence::is_absent"))]
 pub mc_jc: Presence<Vec<Box<Omml_Models_CTXAlign>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMCPr { fn default()->Self { Self {
 count: Presence::Absent,
 mc_jc: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMCPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5036,9 +5262,12 @@ Ok(()) }
 pub struct Omml_Models_CTMCS {
 #[cfg_attr(feature = "model-serde", serde(rename = "mc", default, skip_serializing_if = "Presence::is_absent"))]
 pub mc: Presence<Vec<Box<Omml_Models_CTMC>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMCS { fn default()->Self { Self {
 mc: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMCS {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5080,6 +5309,8 @@ pub c_gp: Presence<Vec<Box<Omml_Models_CTUnSignedInteger>>>,
 pub mcs: Presence<Vec<Box<Omml_Models_CTMCS>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMPr { fn default()->Self { Self {
 base_jc: Presence::Absent,
@@ -5091,6 +5322,7 @@ c_sp: Presence::Absent,
 c_gp: Presence::Absent,
 mcs: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5164,9 +5396,12 @@ Ok(()) }
 pub struct Omml_Models_CTMR {
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Vec<Box<Omml_Models_CTOMathArg>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMR { fn default()->Self { Self {
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMR {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5192,9 +5427,12 @@ Ok(()) }
 pub struct Omml_Models_CTMacroName {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMacroName { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMacroName {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5211,9 +5449,12 @@ Ok(()) }
 pub struct Omml_Models_CTManualBreak {
 #[cfg_attr(feature = "model-serde", serde(rename = "aln_at", default, skip_serializing_if = "Presence::is_absent"))]
 pub aln_at: Presence<crate::bindings::integer::st_integer255::STInteger255>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTManualBreak { fn default()->Self { Self {
 aln_at: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTManualBreak {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5230,9 +5471,12 @@ Ok(()) }
 pub struct Omml_Models_CTMarkup {
 #[cfg_attr(feature = "model-serde", serde(rename = "id", default, skip_serializing_if = "Presence::is_absent"))]
 pub id: Presence<ExactInteger>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMarkup { fn default()->Self { Self {
 id: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMarkup {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5268,10 +5512,13 @@ pub struct Omml_Models_CTMarkupRange {
 pub id: Presence<ExactInteger>,
 #[cfg_attr(feature = "model-serde", serde(rename = "displaced_by_custom_xml", default, skip_serializing_if = "Presence::is_absent"))]
 pub displaced_by_custom_xml: Presence<Omml_Models_CTMarkupRange_displaced_by_custom_xml_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMarkupRange { fn default()->Self { Self {
 id: Presence::Absent,
 displaced_by_custom_xml: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMarkupRange {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5479,6 +5726,8 @@ pub name: Presence<String>,
 pub author: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "date", default, skip_serializing_if = "Presence::is_absent"))]
 pub date: Presence<crate::bindings::date_time::DateTimeValue>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTMoveBookmark { fn default()->Self { Self {
 id: Presence::Absent,
@@ -5488,6 +5737,7 @@ col_last: Presence::Absent,
 name: Presence::Absent,
 author: Presence::Absent,
 date: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTMoveBookmark {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5510,12 +5760,15 @@ pub sub: Presence<Box<Omml_Models_CTOMathArg>>,
 pub sup: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTNary { fn default()->Self { Self {
 nary_pr: Presence::Absent,
 sub: Presence::Absent,
 sup: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTNary {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5566,6 +5819,8 @@ pub sub_hide: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 pub sup_hide: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTNaryPr { fn default()->Self { Self {
 chr: Presence::Absent,
@@ -5574,6 +5829,7 @@ grow: Presence::Absent,
 sub_hide: Presence::Absent,
 sup_hide: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTNaryPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5641,6 +5897,8 @@ pub name: Presence<String>,
 pub descr: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "hidden", default, skip_serializing_if = "Presence::is_absent"))]
 pub hidden: Presence<bool>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTNonVisualDrawingProps { fn default()->Self { Self {
 hlink_click: Presence::Absent,
@@ -5650,6 +5908,7 @@ id: Presence::Absent,
 name: Presence::Absent,
 descr: Presence::Absent,
 hidden: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTNonVisualDrawingProps {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5689,10 +5948,13 @@ pub struct Omml_Models_CTNonVisualGraphicFrameProperties {
 pub graphic_frame_locks: Presence<Vec<Box<Omml_Models_CTGraphicalObjectFrameLocking>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ext_lst", default, skip_serializing_if = "Presence::is_absent"))]
 pub ext_lst: Presence<Vec<Box<Omml_Models_CTOfficeArtExtensionList>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTNonVisualGraphicFrameProperties { fn default()->Self { Self {
 graphic_frame_locks: Presence::Absent,
 ext_lst: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTNonVisualGraphicFrameProperties {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -5814,6 +6076,8 @@ pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOMath { fn default()->Self { Self {
 acc: Presence::Absent,
@@ -5862,6 +6126,7 @@ custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOMath {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6255,6 +6520,8 @@ pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOMathArg { fn default()->Self { Self {
 arg_pr: Presence::Absent,
@@ -6306,6 +6573,7 @@ custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOMathArg {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6624,9 +6892,12 @@ Ok(()) }
 pub struct Omml_Models_CTOMathArgPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "arg_sz", default, skip_serializing_if = "Presence::is_absent"))]
 pub arg_sz: Presence<Vec<Box<Omml_Models_CTInteger2>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOMathArgPr { fn default()->Self { Self {
 arg_sz: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOMathArgPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6675,9 +6946,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTOMathJc {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTOMathJc_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOMathJc { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOMathJc {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6700,12 +6974,15 @@ pub o_math: Presence<Vec<Box<Omml_Models_CTOMath>>>,
 pub r: Presence<Vec<Box<Omml_Models_CTR>>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOMathPara { fn default()->Self { Self {
 o_math_para_pr: Presence::Absent,
 o_math: Presence::Absent,
 r: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOMathPara {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6748,9 +7025,12 @@ Ok(()) }
 pub struct Omml_Models_CTOMathParaPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "jc", default, skip_serializing_if = "Presence::is_absent"))]
 pub jc: Presence<Vec<Box<Omml_Models_CTOMathJc>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOMathParaPr { fn default()->Self { Self {
 jc: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOMathParaPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6780,11 +7060,14 @@ pub control: Presence<Vec<Box<Omml_Models_CTControl>>>,
 pub dxa_orig: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dya_orig", default, skip_serializing_if = "Presence::is_absent"))]
 pub dya_orig: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTObject { fn default()->Self { Self {
 control: Presence::Absent,
 dxa_orig: Presence::Absent,
 dya_orig: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTObject {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6810,9 +7093,12 @@ Ok(()) }
 pub struct Omml_Models_CTOfficeArtExtension {
 #[cfg_attr(feature = "model-serde", serde(rename = "uri", default, skip_serializing_if = "Presence::is_absent"))]
 pub uri: Presence<crate::bindings::token::Token>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOfficeArtExtension { fn default()->Self { Self {
 uri: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOfficeArtExtension {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6829,9 +7115,12 @@ Ok(()) }
 pub struct Omml_Models_CTOfficeArtExtensionList {
 #[cfg_attr(feature = "model-serde", serde(rename = "ext", default, skip_serializing_if = "Presence::is_absent"))]
 pub ext: Presence<Vec<Box<Omml_Models_CTOfficeArtExtension>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOfficeArtExtensionList { fn default()->Self { Self {
 ext: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOfficeArtExtensionList {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6887,10 +7176,13 @@ pub struct Omml_Models_CTOnOff {
 pub val: Presence<Omml_Models_CTOnOff_val_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "__lml_applied", skip_deserializing, skip_serializing_if = "AppliedDefaults::hidden"))]
 pub __lml_applied: AppliedDefaults,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTOnOff { fn default()->Self { Self {
 val: Presence::Absent,
 __lml_applied: AppliedDefaults::default(),
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTOnOff {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -6975,11 +7267,14 @@ pub alignment: Presence<Omml_Models_CTPTab_alignment_Enum>,
 pub relative_to: Presence<Omml_Models_CTPTab_relative_to_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "leader", default, skip_serializing_if = "Presence::is_absent"))]
 pub leader: Presence<Omml_Models_CTPTab_leader_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPTab { fn default()->Self { Self {
 alignment: Presence::Absent,
 relative_to: Presence::Absent,
 leader: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPTab {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7015,10 +7310,13 @@ pub struct Omml_Models_CTPerm {
 pub id: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "displaced_by_custom_xml", default, skip_serializing_if = "Presence::is_absent"))]
 pub displaced_by_custom_xml: Presence<Omml_Models_CTPerm_displaced_by_custom_xml_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPerm { fn default()->Self { Self {
 id: Presence::Absent,
 displaced_by_custom_xml: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPerm {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7094,6 +7392,8 @@ pub ed: Presence<String>,
 pub col_first: Presence<ExactInteger>,
 #[cfg_attr(feature = "model-serde", serde(rename = "col_last", default, skip_serializing_if = "Presence::is_absent"))]
 pub col_last: Presence<ExactInteger>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPermStart { fn default()->Self { Self {
 id: Presence::Absent,
@@ -7102,6 +7402,7 @@ ed_grp: Presence::Absent,
 ed: Presence::Absent,
 col_first: Presence::Absent,
 col_last: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPermStart {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7120,10 +7421,13 @@ pub struct Omml_Models_CTPhant {
 pub phant_pr: Presence<Vec<Box<Omml_Models_CTPhantPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPhant { fn default()->Self { Self {
 phant_pr: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPhant {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7164,6 +7468,8 @@ pub zero_desc: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 pub transp: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPhantPr { fn default()->Self { Self {
 show: Presence::Absent,
@@ -7172,6 +7478,7 @@ zero_asc: Presence::Absent,
 zero_desc: Presence::Absent,
 transp: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPhantPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7229,10 +7536,13 @@ pub struct Omml_Models_CTPicture {
 pub movie: Presence<Vec<Box<Omml_Models_CTRel>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "control", default, skip_serializing_if = "Presence::is_absent"))]
 pub control: Presence<Vec<Box<Omml_Models_CTControl>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPicture { fn default()->Self { Self {
 movie: Presence::Absent,
 control: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPicture {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7264,9 +7574,12 @@ Ok(()) }
 pub struct Omml_Models_CTPlaceholder {
 #[cfg_attr(feature = "model-serde", serde(rename = "doc_part", default, skip_serializing_if = "Presence::is_absent"))]
 pub doc_part: Presence<Box<Omml_Models_CTString>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPlaceholder { fn default()->Self { Self {
 doc_part: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPlaceholder {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7293,10 +7606,13 @@ pub struct Omml_Models_CTPoint2D {
 pub x: Presence<crate::bindings::coordinate::st_coordinate::STCoordinate>,
 #[cfg_attr(feature = "model-serde", serde(rename = "y", default, skip_serializing_if = "Presence::is_absent"))]
 pub y: Presence<crate::bindings::coordinate::st_coordinate::STCoordinate>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPoint2D { fn default()->Self { Self {
 x: Presence::Absent,
 y: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPoint2D {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7378,11 +7694,14 @@ pub align: Presence<Vec<Omml_Models_CTPosH_align_Enum>>,
 pub pos_offset: Presence<Vec<ExactInteger>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "relative_from", default, skip_serializing_if = "Presence::is_absent"))]
 pub relative_from: Presence<Omml_Models_CTPosH_relative_from_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPosH { fn default()->Self { Self {
 align: Presence::Absent,
 pos_offset: Presence::Absent,
 relative_from: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPosH {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7465,11 +7784,14 @@ pub align: Presence<Vec<Omml_Models_CTPosV_align_Enum>>,
 pub pos_offset: Presence<Vec<ExactInteger>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "relative_from", default, skip_serializing_if = "Presence::is_absent"))]
 pub relative_from: Presence<Omml_Models_CTPosV_relative_from_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPosV { fn default()->Self { Self {
 align: Presence::Absent,
 pos_offset: Presence::Absent,
 relative_from: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPosV {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7489,10 +7811,13 @@ pub struct Omml_Models_CTPositiveSize2D {
 pub cx: Presence<crate::bindings::coordinate::st_positive_coordinate::STPositiveCoordinate>,
 #[cfg_attr(feature = "model-serde", serde(rename = "cy", default, skip_serializing_if = "Presence::is_absent"))]
 pub cy: Presence<crate::bindings::coordinate::st_positive_coordinate::STPositiveCoordinate>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTPositiveSize2D { fn default()->Self { Self {
 cx: Presence::Absent,
 cy: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTPositiveSize2D {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7532,9 +7857,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTProofErr {
 #[cfg_attr(feature = "model-serde", serde(rename = "type", default, skip_serializing_if = "Presence::is_absent"))]
 pub type_: Presence<Omml_Models_CTProofErr_type__Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTProofErr { fn default()->Self { Self {
 type_: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTProofErr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7619,6 +7947,8 @@ pub last_rendered_page_break: Presence<Vec<Box<Omml_Models_CTWordprocessingEmpty
 pub t: Presence<Vec<Box<Omml_Models_CTText>>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTR { fn default()->Self { Self {
 r_pr: Presence::Absent,
@@ -7656,6 +7986,7 @@ ptab: Presence::Absent,
 last_rendered_page_break: Presence::Absent,
 t: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTR {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -7895,6 +8226,8 @@ pub aln: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 pub scr: Presence<Vec<Box<Omml_Models_CTScript>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "sty", default, skip_serializing_if = "Presence::is_absent"))]
 pub sty: Presence<Vec<Box<Omml_Models_CTStyle>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRPR { fn default()->Self { Self {
 lit: Presence::Absent,
@@ -7903,6 +8236,7 @@ brk: Presence::Absent,
 aln: Presence::Absent,
 scr: Presence::Absent,
 sty: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRPR {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8036,6 +8370,8 @@ pub east_asian_layout: Presence<Vec<Box<Omml_Models_CTEastAsianLayout>>>,
 pub spec_vanish: Presence<Vec<Box<Omml_Models_CTWordprocessingOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Vec<Box<Omml_Models_CTWordprocessingOnOff>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRPr { fn default()->Self { Self {
 r_pr_change: Presence::Absent,
@@ -8078,6 +8414,7 @@ lang: Presence::Absent,
 east_asian_layout: Presence::Absent,
 spec_vanish: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8343,12 +8680,15 @@ pub author: Presence<String>,
 pub date: Presence<crate::bindings::date_time::DateTimeValue>,
 #[cfg_attr(feature = "model-serde", serde(rename = "r_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub r_pr: Presence<Vec<Box<Omml_Models_CTRPrOriginal>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRPrChange { fn default()->Self { Self {
 id: Presence::Absent,
 author: Presence::Absent,
 date: Presence::Absent,
 r_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRPrChange {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8450,6 +8790,8 @@ pub east_asian_layout: Presence<Vec<Box<Omml_Models_CTEastAsianLayout>>>,
 pub spec_vanish: Presence<Vec<Box<Omml_Models_CTWordprocessingOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Vec<Box<Omml_Models_CTWordprocessingOnOff>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRPrOriginal { fn default()->Self { Self {
 r_style: Presence::Absent,
@@ -8491,6 +8833,7 @@ lang: Presence::Absent,
 east_asian_layout: Presence::Absent,
 spec_vanish: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRPrOriginal {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8748,11 +9091,14 @@ pub rad_pr: Presence<Vec<Box<Omml_Models_CTRadPr>>>,
 pub deg: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "e", default, skip_serializing_if = "Presence::is_absent"))]
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRad { fn default()->Self { Self {
 rad_pr: Presence::Absent,
 deg: Presence::Absent,
 e: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRad {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8790,10 +9136,13 @@ pub struct Omml_Models_CTRadPr {
 pub deg_hide: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRadPr { fn default()->Self { Self {
 deg_hide: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRadPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8825,9 +9174,12 @@ Ok(()) }
 pub struct Omml_Models_CTRel {
 #[cfg_attr(feature = "model-serde", serde(rename = "id", default, skip_serializing_if = "Presence::is_absent"))]
 pub id: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRel { fn default()->Self { Self {
 id: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRel {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8848,11 +9200,14 @@ pub ruby_pr: Presence<Box<Omml_Models_CTRubyPr>>,
 pub rt: Presence<Box<Omml_Models_CTRubyContent>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ruby_base", default, skip_serializing_if = "Presence::is_absent"))]
 pub ruby_base: Presence<Box<Omml_Models_CTRubyContent>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRuby { fn default()->Self { Self {
 ruby_pr: Presence::Absent,
 rt: Presence::Absent,
 ruby_base: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRuby {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8916,9 +9271,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTRubyAlign {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTRubyAlign_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRubyAlign { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRubyAlign {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -8985,6 +9343,8 @@ pub custom_xml_move_to_range_end: Presence<Box<Omml_Models_CTMarkup>>,
 pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRubyContent { fn default()->Self { Self {
 r: Presence::Absent,
@@ -9013,6 +9373,7 @@ custom_xml_move_to_range_start: Presence::Absent,
 custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRubyContent {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9177,6 +9538,8 @@ pub hps_base_text: Presence<Box<Omml_Models_CTHpsMeasure>>,
 pub lid: Presence<Box<Omml_Models_CTLang>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dirty", default, skip_serializing_if = "Presence::is_absent"))]
 pub dirty: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRubyPr { fn default()->Self { Self {
 ruby_align: Presence::Absent,
@@ -9185,6 +9548,7 @@ hps_raise: Presence::Absent,
 hps_base_text: Presence::Absent,
 lid: Presence::Absent,
 dirty: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRubyPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9335,6 +9699,8 @@ pub s_sub: Presence<Vec<Box<Omml_Models_CTSSub>>>,
 pub s_sub_sup: Presence<Vec<Box<Omml_Models_CTSSubSup>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "s_sup", default, skip_serializing_if = "Presence::is_absent"))]
 pub s_sup: Presence<Vec<Box<Omml_Models_CTSSup>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTRunTrackChange { fn default()->Self { Self {
 id: Presence::Absent,
@@ -9388,6 +9754,7 @@ s_pre: Presence::Absent,
 s_sub: Presence::Absent,
 s_sub_sup: Presence::Absent,
 s_sup: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTRunTrackChange {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9661,6 +10028,8 @@ pub sup: Presence<Box<Omml_Models_CTOMathArg>>,
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSPre { fn default()->Self { Self {
 s_pre_pr: Presence::Absent,
@@ -9668,6 +10037,7 @@ sub: Presence::Absent,
 sup: Presence::Absent,
 e: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSPre {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9715,9 +10085,12 @@ Ok(()) }
 pub struct Omml_Models_CTSPrePr {
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSPrePr { fn default()->Self { Self {
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSPrePr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9747,11 +10120,14 @@ pub s_sub_pr: Presence<Vec<Box<Omml_Models_CTSSubPr>>>,
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "sub", default, skip_serializing_if = "Presence::is_absent"))]
 pub sub: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSSub { fn default()->Self { Self {
 s_sub_pr: Presence::Absent,
 e: Presence::Absent,
 sub: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSSub {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9787,9 +10163,12 @@ Ok(()) }
 pub struct Omml_Models_CTSSubPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSSubPr { fn default()->Self { Self {
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSSubPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9823,6 +10202,8 @@ pub sub: Presence<Box<Omml_Models_CTOMathArg>>,
 pub sup: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(default, skip_serializing_if = "Presence::is_absent"))]
 pub __lml_content: Presence<Vec<ContentToken>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSSubSup { fn default()->Self { Self {
 s_sub_sup_pr: Presence::Absent,
@@ -9830,6 +10211,7 @@ e: Presence::Absent,
 sub: Presence::Absent,
 sup: Presence::Absent,
 __lml_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSSubSup {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9879,10 +10261,13 @@ pub struct Omml_Models_CTSSubSupPr {
 pub aln_scr: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSSubSupPr { fn default()->Self { Self {
 aln_scr: Presence::Absent,
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSSubSupPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9918,11 +10303,14 @@ pub s_sup_pr: Presence<Vec<Box<Omml_Models_CTSSupPr>>>,
 pub e: Presence<Box<Omml_Models_CTOMathArg>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "sup", default, skip_serializing_if = "Presence::is_absent"))]
 pub sup: Presence<Box<Omml_Models_CTOMathArg>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSSup { fn default()->Self { Self {
 s_sup_pr: Presence::Absent,
 e: Presence::Absent,
 sup: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSSup {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -9958,9 +10346,12 @@ Ok(()) }
 pub struct Omml_Models_CTSSupPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "ctrl_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub ctrl_pr: Presence<Vec<Box<Omml_Models_CTCtrlPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSSupPr { fn default()->Self { Self {
 ctrl_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSSupPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10015,9 +10406,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTScript {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTScript_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTScript { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTScript {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10036,10 +10430,13 @@ pub struct Omml_Models_CTSdtComboBox {
 pub list_item: Presence<Vec<Box<Omml_Models_CTSdtListItem>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "last_value", default, skip_serializing_if = "Presence::is_absent"))]
 pub last_value: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtComboBox { fn default()->Self { Self {
 list_item: Presence::Absent,
 last_value: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtComboBox {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10126,6 +10523,8 @@ pub custom_xml_move_to_range_end: Presence<Box<Omml_Models_CTMarkup>>,
 pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtContentRun { fn default()->Self { Self {
 fld_simple: Presence::Absent,
@@ -10160,6 +10559,7 @@ custom_xml_move_to_range_start: Presence::Absent,
 custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtContentRun {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10352,6 +10752,8 @@ pub store_mapped_data_as: Presence<Vec<Box<Omml_Models_CTSdtDateMappingType>>>,
 pub calendar: Presence<Vec<Box<Omml_Models_CTCalendarType>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "full_date", default, skip_serializing_if = "Presence::is_absent"))]
 pub full_date: Presence<crate::bindings::date_time::DateTimeValue>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtDate { fn default()->Self { Self {
 date_format: Presence::Absent,
@@ -10359,6 +10761,7 @@ lid: Presence::Absent,
 store_mapped_data_as: Presence::Absent,
 calendar: Presence::Absent,
 full_date: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtDate {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10422,9 +10825,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTSdtDateMappingType {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTSdtDateMappingType_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtDateMappingType { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtDateMappingType {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10445,11 +10851,14 @@ pub doc_part_gallery: Presence<Vec<Box<Omml_Models_CTString>>>,
 pub doc_part_category: Presence<Vec<Box<Omml_Models_CTString>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "doc_part_unique", default, skip_serializing_if = "Presence::is_absent"))]
 pub doc_part_unique: Presence<Vec<Box<Omml_Models_CTOnOff>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtDocPart { fn default()->Self { Self {
 doc_part_gallery: Presence::Absent,
 doc_part_category: Presence::Absent,
 doc_part_unique: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtDocPart {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10489,10 +10898,13 @@ pub struct Omml_Models_CTSdtDropDownList {
 pub list_item: Presence<Vec<Box<Omml_Models_CTSdtListItem>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "last_value", default, skip_serializing_if = "Presence::is_absent"))]
 pub last_value: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtDropDownList { fn default()->Self { Self {
 list_item: Presence::Absent,
 last_value: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtDropDownList {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10517,9 +10929,12 @@ Ok(()) }
 pub struct Omml_Models_CTSdtEndPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "r_pr", default, skip_serializing_if = "Presence::is_absent"))]
 pub r_pr: Presence<Vec<Box<Omml_Models_CTRPr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtEndPr { fn default()->Self { Self {
 r_pr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtEndPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10547,10 +10962,13 @@ pub struct Omml_Models_CTSdtListItem {
 pub display_text: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "value", default, skip_serializing_if = "Presence::is_absent"))]
 pub value: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtListItem { fn default()->Self { Self {
 display_text: Presence::Absent,
 value: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtListItem {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10607,6 +11025,8 @@ pub citation: Presence<Box<Omml_Models_CTEmpty>>,
 pub group: Presence<Box<Omml_Models_CTEmpty>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "bibliography", default, skip_serializing_if = "Presence::is_absent"))]
 pub bibliography: Presence<Box<Omml_Models_CTEmpty>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtPr { fn default()->Self { Self {
 r_pr: Presence::Absent,
@@ -10630,6 +11050,7 @@ text: Presence::Absent,
 citation: Presence::Absent,
 group: Presence::Absent,
 bibliography: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10759,11 +11180,14 @@ pub sdt_pr: Presence<Vec<Box<Omml_Models_CTSdtPr>>>,
 pub sdt_end_pr: Presence<Vec<Box<Omml_Models_CTSdtEndPr>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "sdt_content", default, skip_serializing_if = "Presence::is_absent"))]
 pub sdt_content: Presence<Vec<Box<Omml_Models_CTSdtContentRun>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtRun { fn default()->Self { Self {
 sdt_pr: Presence::Absent,
 sdt_end_pr: Presence::Absent,
 sdt_content: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtRun {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -10830,9 +11254,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTSdtText {
 #[cfg_attr(feature = "model-serde", serde(rename = "multi_line", default, skip_serializing_if = "Presence::is_absent"))]
 pub multi_line: Presence<Omml_Models_CTSdtText_multi_line_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSdtText { fn default()->Self { Self {
 multi_line: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSdtText {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11142,6 +11569,8 @@ pub theme_fill: Presence<Omml_Models_CTShd_theme_fill_Enum>,
 pub theme_fill_tint: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "theme_fill_shade", default, skip_serializing_if = "Presence::is_absent"))]
 pub theme_fill_shade: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTShd { fn default()->Self { Self {
 val: Presence::Absent,
@@ -11153,6 +11582,7 @@ fill: Presence::Absent,
 theme_fill: Presence::Absent,
 theme_fill_tint: Presence::Absent,
 theme_fill_shade: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTShd {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11186,9 +11616,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTShp {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTShp_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTShp { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTShp {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11205,9 +11638,12 @@ Ok(()) }
 pub struct Omml_Models_CTSignedHpsMeasure {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<ExactInteger>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSignedHpsMeasure { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSignedHpsMeasure {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11224,9 +11660,12 @@ Ok(()) }
 pub struct Omml_Models_CTSignedTwipsMeasure {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<ExactInteger>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSignedTwipsMeasure { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSignedTwipsMeasure {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11371,6 +11810,8 @@ pub custom_xml_move_to_range_end: Presence<Box<Omml_Models_CTMarkup>>,
 pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSimpleField { fn default()->Self { Self {
 fld_data: Presence::Absent,
@@ -11409,6 +11850,7 @@ custom_xml_move_to_range_start: Presence::Absent,
 custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSimpleField {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11599,9 +12041,12 @@ Ok(()) }
 pub struct Omml_Models_CTSmartTagPr {
 #[cfg_attr(feature = "model-serde", serde(rename = "attr", default, skip_serializing_if = "Presence::is_absent"))]
 pub attr: Presence<Vec<Box<Omml_Models_CTAttr>>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSmartTagPr { fn default()->Self { Self {
 attr: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSmartTagPr {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11694,6 +12139,8 @@ pub custom_xml_move_to_range_end: Presence<Box<Omml_Models_CTMarkup>>,
 pub o_math_para: Presence<Box<Omml_Models_CTOMathPara>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "o_math", default, skip_serializing_if = "Presence::is_absent"))]
 pub o_math: Presence<Box<Omml_Models_CTOMath>>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSmartTagRun { fn default()->Self { Self {
 smart_tag_pr: Presence::Absent,
@@ -11731,6 +12178,7 @@ custom_xml_move_to_range_start: Presence::Absent,
 custom_xml_move_to_range_end: Presence::Absent,
 o_math_para: Presence::Absent,
 o_math: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSmartTagRun {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11921,9 +12369,12 @@ Ok(()) }
 pub struct Omml_Models_CTSpacingRule {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<crate::bindings::integer::st_spacing_rule::STSpacingRule>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSpacingRule { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSpacingRule {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11940,9 +12391,12 @@ Ok(()) }
 pub struct Omml_Models_CTString {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTString { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTString {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -11982,9 +12436,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTStyle {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTStyle_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTStyle { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTStyle {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12003,10 +12460,13 @@ pub struct Omml_Models_CTSym {
 pub font: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "char", default, skip_serializing_if = "Presence::is_absent"))]
 pub char: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTSym { fn default()->Self { Self {
 font: Presence::Absent,
 char: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTSym {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12039,10 +12499,13 @@ pub struct Omml_Models_CTText {
 pub content: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "space", default, skip_serializing_if = "Presence::is_absent"))]
 pub space: Presence<Omml_Models_CTText_space_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTText { fn default()->Self { Self {
 content: Presence::Absent,
 space: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTText {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12091,9 +12554,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTTextEffect {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTTextEffect_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTTextEffect { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTTextEffect {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12110,9 +12576,12 @@ Ok(()) }
 pub struct Omml_Models_CTTextScale {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<crate::bindings::integer::st_text_scale::STTextScale>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTTextScale { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTTextScale {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12146,9 +12615,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTTopBot {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTTopBot_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTTopBot { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTTopBot {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12169,11 +12641,14 @@ pub id: Presence<ExactInteger>,
 pub author: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "date", default, skip_serializing_if = "Presence::is_absent"))]
 pub date: Presence<crate::bindings::date_time::DateTimeValue>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTTrackChange { fn default()->Self { Self {
 id: Presence::Absent,
 author: Presence::Absent,
 date: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTTrackChange {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12196,12 +12671,15 @@ pub author: Presence<String>,
 pub date: Presence<crate::bindings::date_time::DateTimeValue>,
 #[cfg_attr(feature = "model-serde", serde(rename = "original", default, skip_serializing_if = "Presence::is_absent"))]
 pub original: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTTrackChangeNumbering { fn default()->Self { Self {
 id: Presence::Absent,
 author: Presence::Absent,
 date: Presence::Absent,
 original: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTTrackChangeNumbering {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12218,9 +12696,12 @@ Ok(()) }
 pub struct Omml_Models_CTTwipsMeasure {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTTwipsMeasure { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTTwipsMeasure {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12237,9 +12718,12 @@ Ok(()) }
 pub struct Omml_Models_CTUnSignedInteger {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTUnSignedInteger { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTUnSignedInteger {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12405,6 +12889,8 @@ pub theme_color: Presence<Omml_Models_CTUnderline_theme_color_Enum>,
 pub theme_tint: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "theme_shade", default, skip_serializing_if = "Presence::is_absent"))]
 pub theme_shade: Presence<String>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTUnderline { fn default()->Self { Self {
 val: Presence::Absent,
@@ -12412,6 +12898,7 @@ color: Presence::Absent,
 theme_color: Presence::Absent,
 theme_tint: Presence::Absent,
 theme_shade: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTUnderline {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12448,9 +12935,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTVerticalAlignRun {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTVerticalAlignRun_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTVerticalAlignRun { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTVerticalAlignRun {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12465,8 +12955,11 @@ Ok(()) }
 #[cfg_attr(feature = "model-serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "model-serde", serde(deny_unknown_fields))]
 pub struct Omml_Models_CTWordprocessingEmpty {
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWordprocessingEmpty { fn default()->Self { Self {
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWordprocessingEmpty {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12514,10 +13007,13 @@ pub struct Omml_Models_CTWordprocessingOnOff {
 pub val: Presence<Omml_Models_CTWordprocessingOnOff_val_Enum>,
 #[cfg_attr(feature = "model-serde", serde(rename = "__lml_applied", skip_deserializing, skip_serializing_if = "AppliedDefaults::hidden"))]
 pub __lml_applied: AppliedDefaults,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWordprocessingOnOff { fn default()->Self { Self {
 val: Presence::Absent,
 __lml_applied: AppliedDefaults::default(),
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWordprocessingOnOff {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12551,10 +13047,13 @@ pub struct Omml_Models_CTWordprocessingText {
 pub content: Presence<String>,
 #[cfg_attr(feature = "model-serde", serde(rename = "space", default, skip_serializing_if = "Presence::is_absent"))]
 pub space: Presence<Omml_Models_CTWordprocessingText_space_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWordprocessingText { fn default()->Self { Self {
 content: Presence::Absent,
 space: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWordprocessingText {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12569,8 +13068,11 @@ Ok(()) }
 #[cfg_attr(feature = "model-serde", derive(Serialize, Deserialize))]
 #[cfg_attr(feature = "model-serde", serde(deny_unknown_fields))]
 pub struct Omml_Models_CTWrapNone {
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWrapNone { fn default()->Self { Self {
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWrapNone {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12591,11 +13093,14 @@ pub start: Presence<Vec<Box<Omml_Models_CTPoint2D>>>,
 pub line_to: Presence<Vec<Box<Omml_Models_CTPoint2D>>>,
 #[cfg_attr(feature = "model-serde", serde(rename = "edited", default, skip_serializing_if = "Presence::is_absent"))]
 pub edited: Presence<bool>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWrapPath { fn default()->Self { Self {
 start: Presence::Absent,
 line_to: Presence::Absent,
 edited: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWrapPath {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12660,6 +13165,8 @@ pub dist_b: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 pub dist_l: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dist_r", default, skip_serializing_if = "Presence::is_absent"))]
 pub dist_r: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWrapSquare { fn default()->Self { Self {
 effect_extent: Presence::Absent,
@@ -12668,6 +13175,7 @@ dist_t: Presence::Absent,
 dist_b: Presence::Absent,
 dist_l: Presence::Absent,
 dist_r: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWrapSquare {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12722,12 +13230,15 @@ pub wrap_text: Presence<Omml_Models_CTWrapThrough_wrap_text_Enum>,
 pub dist_l: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dist_r", default, skip_serializing_if = "Presence::is_absent"))]
 pub dist_r: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWrapThrough { fn default()->Self { Self {
 wrap_polygon: Presence::Absent,
 wrap_text: Presence::Absent,
 dist_l: Presence::Absent,
 dist_r: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWrapThrough {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12782,12 +13293,15 @@ pub wrap_text: Presence<Omml_Models_CTWrapTight_wrap_text_Enum>,
 pub dist_l: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dist_r", default, skip_serializing_if = "Presence::is_absent"))]
 pub dist_r: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWrapTight { fn default()->Self { Self {
 wrap_polygon: Presence::Absent,
 wrap_text: Presence::Absent,
 dist_l: Presence::Absent,
 dist_r: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWrapTight {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12817,11 +13331,14 @@ pub effect_extent: Presence<Vec<Box<Omml_Models_CTEffectExtent>>>,
 pub dist_t: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
 #[cfg_attr(feature = "model-serde", serde(rename = "dist_b", default, skip_serializing_if = "Presence::is_absent"))]
 pub dist_b: Presence<crate::bindings::integer::unsigned_int::UnsignedInt>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTWrapTopBottom { fn default()->Self { Self {
 effect_extent: Presence::Absent,
 dist_t: Presence::Absent,
 dist_b: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTWrapTopBottom {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12867,9 +13384,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTXAlign {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTXAlign_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTXAlign { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTXAlign {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
@@ -12906,9 +13426,12 @@ Err(serde::de::Error::custom("invalid enum value")) } }
 pub struct Omml_Models_CTYAlign {
 #[cfg_attr(feature = "model-serde", serde(rename = "val", default, skip_serializing_if = "Presence::is_absent"))]
 pub val: Presence<Omml_Models_CTYAlign_val_Enum>,
+#[cfg_attr(feature = "model-serde", serde(rename = "__lml_empty", default, skip_serializing_if = "EmptyMark::hidden"))]
+pub __lml_empty: EmptyMark,
 }
 impl Default for Omml_Models_CTYAlign { fn default()->Self { Self {
 val: Presence::Absent,
+__lml_empty: EmptyMark::default(),
 } } }
 impl Omml_Models_CTYAlign {
 pub fn apply_defaults(&mut self)->Result<(),ValidationError>{
