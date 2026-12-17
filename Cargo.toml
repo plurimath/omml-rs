@@ -1,6 +1,6 @@
 [package]
 name = "omml-rs"
-version = "0.1.0"
+version = "0.1.1"
 repository = "https://github.com/plurimath/omml-rs"
 edition = "2021"
 description = "Generated native OMML models and XML codecs"
@@ -36,7 +36,7 @@ name = "corpus_replay"
 required-features = ["model-serde"]
 
 [dependencies]
-lutaml-rs = { version = "=0.1.0", git = "https://github.com/lutaml/lutaml-rs", rev = "c1e08b454c0fca6ea094cce5169d2cd735cd643b", default-features = false, features = ["xml"] }
+lutaml-rs = { version = "=0.1.1", git = "https://github.com/lutaml/lutaml-rs", rev = "e307e81449dc52579e129c2c03aab4585591f5b1", default-features = false, features = ["xml"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_order"] }
 regex = "=1.13.1"
