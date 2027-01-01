@@ -4,7 +4,10 @@ This crate contains all 186 models from the checksummed OMML runtime
 declaration graph and their generated XML codecs. The public `models`
 and `xml_codecs` modules expose the statically typed model API.
 The optional `model-serde` feature adds generated model JSON and the C ABI
-in `include/omml.h`.
+in `include/omml.h`. The `python` feature (enabled by `python-extension`)
+exposes the transport queries, the document round trip and the C ABI's
+root-selected round trip `roundtrip(root, xml)` through PyO3; `ruby` exposes
+the magnus tier.
 
 The source requires the isolated LutaML boxed XML candidate recorded in
 the producer receipt. A local Cargo patch selects that candidate.

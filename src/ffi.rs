@@ -29,15 +29,30 @@ pub unsafe extern "C" fn omml_roundtrip_json_v1(
                 )
             }
         };
-        match roundtrip(root, xml) {
-            Ok(value) => json!({"abi_version":1,"ok":true,"result":value}),
-            Err(error) => failure(error),
-        }
+        envelope(root, xml)
     })
     .unwrap_or_else(|_| {
         failure(json!({"category":"runtime","message":"native operation panicked"}))
     });
     CString::new(result.to_string()).map_or(std::ptr::null_mut(), CString::into_raw)
+}
+
+/// The root-selected round-trip reply the C ABI serves and the PyO3 tier
+/// exposes: `{"abi_version":1,"ok":true,"result":{"model":...,"xml":...}}` on
+/// success, or `{"abi_version":1,"ok":false,"error":{...}}` carrying the
+/// structured category (`invalid_argument`, `contract`, `serialization`,
+/// `runtime`). A panic becomes the `runtime` refusal.
+pub fn reply(root: &str, xml: &[u8]) -> Value {
+    std::panic::catch_unwind(|| envelope(root, xml)).unwrap_or_else(|_| {
+        failure(json!({"category":"runtime","message":"native operation panicked"}))
+    })
+}
+
+fn envelope(root: &str, xml: &[u8]) -> Value {
+    match roundtrip(root, xml) {
+        Ok(value) => json!({"abi_version":1,"ok":true,"result":value}),
+        Err(error) => failure(error),
+    }
 }
 
 /// The document roots go through `document`, which writes the bytes the Ruby
