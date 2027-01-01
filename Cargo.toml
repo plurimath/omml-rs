@@ -16,8 +16,10 @@ model-serde = []
 # Magnus bindings for the MRI extension tier: `Omml::Native` carries the
 # transport queries and the parse-and-serialize round trip.
 ruby = ["dep:magnus"]
-# PyO3 bindings for the CPython extension (omml-python's native crate).
-python = ["dep:pyo3"]
+# PyO3 bindings for the CPython extension (omml-py's native crate): the
+# transport queries, the document round trip and the C ABI's root-selected
+# round trip over the model-serde JSON.
+python = ["dep:pyo3", "model-serde"]
 python-extension = ["python", "pyo3/extension-module"]
 
 [dependencies.magnus]
