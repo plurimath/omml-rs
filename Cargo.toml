@@ -14,8 +14,11 @@ crate-type = ["rlib", "cdylib"]
 default = []
 model-serde = []
 # Magnus bindings for the MRI extension tier: `Omml::Native` carries the
-# transport queries and the parse-and-serialize round trip.
-ruby = ["dep:magnus"]
+# transport queries and the parse-and-serialize round trip. rb-sys is also
+# enabled directly so the compiled stable-API fallback is available on Ruby
+# versions that rb-sys has no Rust stable-API implementation for yet
+# (Ruby 4.1); magnus declares rb-sys with default-features = false.
+ruby = ["dep:magnus", "dep:rb-sys"]
 # PyO3 bindings for the CPython extension (omml-py's native crate): the
 # transport queries, the document round trip and the C ABI's root-selected
 # round trip over the model-serde JSON.
@@ -25,6 +28,11 @@ python-extension = ["python", "pyo3/extension-module"]
 [dependencies.magnus]
 version = "0.9.5"
 optional = true
+
+[dependencies.rb-sys]
+version = "0.9"
+optional = true
+features = ["stable-api-compiled-fallback"]
 
 [dependencies.pyo3]
 version = "0.29"

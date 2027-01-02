@@ -319,6 +319,7 @@ dependencies = [
  "lutaml-rs",
  "magnus",
  "pyo3",
+ "rb-sys",
  "regex",
  "serde",
  "serde_json",
